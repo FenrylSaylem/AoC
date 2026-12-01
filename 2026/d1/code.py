@@ -10,12 +10,15 @@ with open("input.txt", "r", encoding="utf-8") as f:
         else:
             items.append([value, 1])
 
-top3 = sorted(items, key=lambda x: x[1], reverse=False)[:3]
+top3high = sorted(items, key=lambda x: x[1], reverse=True)[:3]
+top3low = sorted(items, key=lambda x: x[1], reverse=False)[:3]
 
-print(top3)
+resultHigh = 1
+for value, _ in top3high:
+    resultHigh *= value
 
-result = 1
-for value, _ in top3:
-    result *= value
+resultLow = 1
+for value, _ in top3low:
+    resultLow *= value
 
-print(result)
+print(resultHigh, resultLow)
