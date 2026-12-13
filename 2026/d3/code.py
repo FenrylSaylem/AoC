@@ -1,36 +1,32 @@
 import time
 
-char_ecken = "#"
+start_time = time.perf_counter()
 
-with open("input.txt", encoding="utf-8") as f:
-    lines = ["".join(l.split()) for l in f]
+corners = []
+with open("input.txt", encoding="utf-8") as input_file:
+    for row, line in enumerate(input_file):
+        for column, char in enumerate(line.strip()):
+            if char == "#":
+                corners.append((row, column))
+corner_set = set(corners)
 
-grid = {(x, y) for y, l in enumerate(lines)
-        for x, c in enumerate(l) if c == char_ecken}
-n = max(len(lines), max((len(l) for l in lines), default=0))
+straight_squares = 0
+tilted_squares = 0
+for index, (first_row, first_column) in enumerate(corners):
+    for second_row, second_column in corners[index + 1:]:
+        step_right = second_column - first_column
+        step_down = second_row - first_row
+        if step_right <= 0:
+            continue
+        third_corner = (second_row + step_right, second_column - step_down)
+        fourth_corner = (first_row + step_right, first_column - step_down)
+        if third_corner in corner_set and fourth_corner in corner_set:
+            if step_down == 0:
+                straight_squares += 1
+            else:
+                tilted_squares += 1
 
-# Part 1: achsenparallele Quadrate
-start = time.perf_counter()
-count1 = 0
-for px, py in grid:
-    for a in range(1, n):
-        if ((px + a, py) in grid
-                and (px, py + a) in grid
-                and (px + a, py + a) in grid):
-            count1 += 1
-t1 = time.perf_counter() - start
-print(f"Part 1: {count1}  ({t1:.4f} s)")
-
-# Part 2: schräge Quadrate (Kantenvektor (x, y) mit x > 0, y > 0)
-start = time.perf_counter()
-count2 = 0
-for px, py in grid:
-    for qx, qy in grid:
-        x, y = qx - px, qy - py
-        if x > 0 and y > 0:
-            if (qx - y, qy + x) in grid and (px - y, py + x) in grid:
-                count2 += 1
-t2 = time.perf_counter() - start
-print(f"Part 2: {count2}  ({t2:.4f} s)")
-
-print(f"Gesamt: {count1 + count2}  ({t1 + t2:.4f} s)")
+print("Part 1:", straight_squares)
+print("Part 2:", tilted_squares)
+print("Gesamt:", straight_squares + tilted_squares)
+print(f"Zeit: {time.perf_counter() - start_time:.4f} s")

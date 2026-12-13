@@ -1,28 +1,20 @@
-with open("input.txt", encoding="utf-8") as f:
-    codes = f.read().splitlines()
+import time
+
+start_time = time.perf_counter()
+
+with open("input.txt", encoding="utf-8") as input_file:
+    codes = input_file.read().splitlines()
 
 wildcard = "?"
-parts = [codes, ["".join(codes)]]   # Part 1: jeder Code einzeln, Part 2: alle zusammen
 
-for part, code_list in enumerate(parts, 1):
-    total = 0
-    for code in code_list:
-        for size in range(1, len(code) + 1):
-            found = True
-            for j in range(size):
-                repeated_color = wildcard
-                for c in code[j::size]:
-                    if c == wildcard or c == repeated_color:
-                        continue
-                    elif repeated_color == wildcard:
-                        repeated_color = c
-                    else:
-                        found = False
-                        break
-                if not found:
-                    break
 
-            if found:
-                total += size
-                break
-    print(f"Part {part}:", total)
+def shortest_period(code):
+    for period in range(1, len(code) + 1):
+        if all(len(set(code[offset::period]) - {wildcard}) <= 1 for offset in range(period)):
+            return period
+    return 0
+
+
+print("Part 1:", sum(shortest_period(code) for code in codes))
+print("Part 2:", shortest_period("".join(codes)))
+print(f"Zeit: {time.perf_counter() - start_time:.4f} s")

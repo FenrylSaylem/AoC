@@ -1,24 +1,20 @@
-items = []
+import time
 
-with open("input.txt", "r", encoding="utf-8") as f:
-    for line in f:
-        value = int(line.strip());
-        for item in items:
-            if item[0] == value:
-                item[1] += 1
-                break
-        else:
-            items.append([value, 1])
+start_time = time.perf_counter()
 
-top3high = sorted(items, key=lambda x: x[1], reverse=True)[:3]
-top3low = sorted(items, key=lambda x: x[1], reverse=False)[:3]
+count_per_value = {}
+with open("input.txt", encoding="utf-8") as input_file:
+    for line in input_file:
+        value = int(line)
+        count_per_value[value] = count_per_value.get(value, 0) + 1
 
-resultHigh = 1
-for value, _ in top3high:
-    resultHigh *= value
+product_most_common = 1
+for value in sorted(count_per_value, key=count_per_value.get, reverse=True)[:3]:
+    product_most_common *= value
 
-resultLow = 1
-for value, _ in top3low:
-    resultLow *= value
+product_least_common = 1
+for value in sorted(count_per_value, key=count_per_value.get)[:3]:
+    product_least_common *= value
 
-print(resultHigh, resultLow)
+print(product_most_common, product_least_common)
+print(f"Zeit: {time.perf_counter() - start_time:.4f} s")

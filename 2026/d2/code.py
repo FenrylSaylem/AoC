@@ -1,27 +1,31 @@
-from collections import Counter
+import time
 
-with open("input.txt", "r", encoding="utf-8") as f:
-    inp_string = f.read()
+start_time = time.perf_counter()
 
-prog = 'roygbv' * 2
-def distance(char_from, char_to):
-    return prog[prog.index(char_from)+1:].index(char_to)+1
+with open("input.txt", encoding="utf-8") as input_file:
+    instructions = input_file.read().strip()
 
-res = 0
-last_instruction = 'r'
+color_order = "roygbv"
+full_round = len(color_order)
 
-for current_char in inp_string:
-    res += distance(last_instruction, current_char)
-    last_instruction = current_char
-print(res)
 
-count = Counter(inp_string)
+def steps_between(from_color, to_color):
+    return (color_order.index(to_color) - color_order.index(from_color) - 1) % full_round + 1
 
-res = 0
-last_instruction = 'r'
 
-for current_char in 'rvbgyo':
-    if current_char in count: 
-        res += distance(last_instruction, current_char) + (count[current_char]-1) * 6
-        last_instruction = current_char
-print(res)
+total_steps = 0
+current_color = "r"
+for next_color in instructions:
+    total_steps += steps_between(current_color, next_color)
+    current_color = next_color
+print(total_steps)
+
+total_steps = 0
+current_color = "r"
+for next_color in "rvbgyo":
+    occurrences = instructions.count(next_color)
+    if occurrences:
+        total_steps += steps_between(current_color, next_color) + (occurrences - 1) * full_round
+        current_color = next_color
+print(total_steps)
+print(f"Zeit: {time.perf_counter() - start_time:.4f} s")
